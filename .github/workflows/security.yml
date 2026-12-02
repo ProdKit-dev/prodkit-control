@@ -31,3 +31,16 @@ jobs:
       node_script: .prodkit/workflows/security-node.sh
       container_enabled: false
       custom_enabled: false
+
+  # Compatibility with the active organization ruleset; retain the reusable gate.
+  security-compat:
+    name: security
+    if: ${{ always() }}
+    needs: [security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require reusable gate success
+        env:
+          RESULT: ${{ needs.security.result }}
+        run: test "$RESULT" = success

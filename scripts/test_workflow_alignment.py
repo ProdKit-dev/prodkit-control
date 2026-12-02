@@ -76,6 +76,19 @@ def main() -> None:
     require(security, "python_enabled: true", workflow="security.yml")
     require(security, "node_enabled: true", workflow="security.yml")
 
+    for caller, dependency, check_name, filename in (
+        (ci, "ci", "test", "ci.yml"),
+        (security, "security", "security", "security.yml"),
+    ):
+        for fragment in (
+            f"name: {check_name}",
+            "if: ${{ always() }}",
+            f"needs: [{dependency}]",
+            f"RESULT: ${{{{ needs.{dependency}.result }}}}",
+            'run: test "$RESULT" = success',
+        ):
+            require(caller, fragment, workflow=filename)
+
     codeql = texts["codeql.yml"]
     require(
         codeql,
